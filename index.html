@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proud and Gay</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1030;--paper:#fff;--red:#e40303;--orange:#ff8c00;--yellow:#ffed00;--green:#008026;--blue:#004dff;--violet:#750787;
+  --display:'Shrikhand',Georgia,serif;color-scheme:light}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:500 17px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+header,.say,footer{padding-left:20px;padding-right:20px}
+header{padding-top:calc(36px + env(safe-area-inset-top));padding-bottom:12px}
+h1{font:400 clamp(56px,19vw,100px)/.98 var(--display)}
+header p{margin-top:16px}
+
+/* The flag, with the photo laid on top of it */
+.hero{position:relative;padding:36px 24px;margin-top:12px}
+.flag{position:absolute;inset:0;display:flex;flex-direction:column}
+.flag i{flex:1;transform-origin:left;animation:unfurl .5s ease-out both}
+.flag i:nth-child(1){background:var(--red)}
+.flag i:nth-child(2){background:var(--orange);animation-delay:.06s}
+.flag i:nth-child(3){background:var(--yellow);animation-delay:.12s}
+.flag i:nth-child(4){background:var(--green);animation-delay:.18s}
+.flag i:nth-child(5){background:var(--blue);animation-delay:.24s}
+.flag i:nth-child(6){background:var(--violet);animation-delay:.3s}
+@keyframes unfurl{from{transform:scaleX(0)}}
+figure{position:relative;background:var(--paper);padding:10px 10px 8px;transform:rotate(-2deg)}
+.photo{aspect-ratio:4/3;display:grid;place-items:center;background:#eee9f2;text-align:center}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+figcaption{font:400 22px var(--display);text-align:center;padding-top:6px}
+
+/* Names */
+.names{margin-top:36px}
+.names button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:76px;
+  padding:12px 20px;border:0;cursor:pointer;color:#fff;font:700 16px Figtree,system-ui,sans-serif;touch-action:manipulation}
+.names b{font:400 clamp(26px,8.5vw,38px) var(--display)}
+.names button:nth-child(1){background:var(--red)}
+.names button:nth-child(2){background:var(--orange);color:var(--ink)}
+.names button:nth-child(3){background:var(--green)}
+.names button:nth-child(4){background:var(--blue)}
+.names button:active{filter:brightness(.88)}
+
+.say{padding-top:44px}
+h2{font:400 clamp(32px,10vw,48px)/1.15 var(--display);color:var(--violet)}
+.say p{margin-top:16px}
+#party{margin-top:28px;width:100%;padding:18px;border:0;border-radius:999px;background:var(--ink);color:#fff;
+  font:700 18px Figtree,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#party:active{transform:scale(.97)}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:-8px}
+#party:focus-visible{outline-offset:3px}
+footer{margin-top:36px;font-size:14px;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.flag i{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Proud<br>&amp; gay</h1>
+    <p>Four legends. One rainbow. Zero apologies.</p>
+  </header>
+
+  <div class="hero">
+    <div class="flag" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <figure>
+      <div class="photo">
+        <img src="p.png" alt="Abhishek, Sajin, Ayyappan and Yogesh" decoding="async"
+             onerror="this.replaceWith('Put p.png in this folder')">
+      </div>
+      <figcaption>The squad</figcaption>
+    </figure>
+  </div>
+
+  <div class="names">
+    <button type="button"><b>Abhishek</b>Proud</button>
+    <button type="button"><b>Sajin</b>Fabulous</button>
+    <button type="button"><b>Ayyappan</b>Iconic</button>
+    <button type="button"><b>Yogesh</b>Legend</button>
+  </div>
+
+  <section class="say">
+    <h2>Abhishek, Sajin, Ayyappan &amp; Yogesh are gay</h2>
+    <p>And they’re saying it loud and proud. Love is love, and these four are living it in full colour.</p>
+    <button type="button" id="party">Celebrate 🎉</button>
+  </section>
+
+  <footer>Made with pride 🌈</footer>
+</main>
+<canvas aria-hidden="true"></canvas>
+<script>
+// Confetti runs only after a tap, then the loop stops completely.
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+const colors = ['#e40303','#ff8c00','#ffed00','#008026','#004dff','#750787'];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let bits = [], running = false, last = 0;
+
+function burst(el){
+  if (calm.matches) return;
+  if (!running){
+    const scale = Math.min(devicePixelRatio || 1, 1.5);
+    canvas.width = canvas.clientWidth * scale;
+    canvas.height = canvas.clientHeight * scale;
+    ctx.setTransform(scale,0,0,scale,0,0);
+  }
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 60; i++) bits.push({
+    x: r.left + r.width/2, y: r.top + r.height/2,
+    vx: (Math.random()-.5)*9, vy: -Math.random()*9-3, c: colors[i % 6]
+  });
+  bits = bits.slice(-150);
+  if (!running){ running = true; last = performance.now(); requestAnimationFrame(draw); }
+}
+
+function draw(now){
+  const t = Math.max(0, Math.min((now-last)/16.7, 3)); last = now;
+  ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+  bits = bits.filter(b => b.y < canvas.clientHeight + 20);
+  for (const b of bits){
+    b.vy += .3*t; b.x += b.vx*t; b.y += b.vy*t;
+    ctx.fillStyle = b.c; ctx.fillRect(b.x,b.y,8,5);
+  }
+  if (bits.length) requestAnimationFrame(draw); else running = false;
+}
+
+document.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+  burst(btn);
+  if (btn.id === 'party' && navigator.vibrate) navigator.vibrate(40);
+});
+</script>
+</body>
+  </html>
+  
